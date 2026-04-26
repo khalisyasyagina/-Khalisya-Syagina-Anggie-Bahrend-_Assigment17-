@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEBGIS MAPID MAPLIBRE2</title>
+    <script src="https://unpkg.com/maplibre-gl@^5.24.0/dist/maplibre-gl.js"></script>
+    <link 
+     rel="stylesheet" 
+     href="https://unpkg.com/maplibre-gl@^5.24.0/dist/maplibre-gl.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="app.js" defer></script>
+</head>
+<body class="w-screen h-screen">
+    <nav class="w-full bg-[#CE4760] flex">
+      <div class="text-white font-bold">Exploring Banda Aceh</div>
+    </nav>
+
+    <!-- basemap switcher -->
+    <div class="flex h-screen">
+      <aside class="w-[250px] bg-[#CE4760] z-20">
+        <section>
+          <h2 class="text-white font-semibold text-center">Mau lihat Banda Aceh pake Basemap yang mana?</h2>
+          <div class="flex flex-col gap-2 p-2">
+            <button 
+              onclick="updateStyleToStreet()"
+              class="bg-[#F6D0B1] p-2 border border-1 rounded-sm"
+              >
+              Mapid Street
+            </button>
+            <button 
+              onclick="updateStyleToDark()"
+              class="bg-[#F6D0B1] p-2 border border-1 rounded-sm"
+              >
+              Mapid Dark
+            </button>
+            <button 
+              onclick="updateStyleToSatelite()" 
+              class="bg-[#F6D0B1] p-2 border border-1 rounded-sm"
+            >
+              Mapid Satelite
+            </button>
+          </div>
+        </section>
+
+        <!-- toggle layer -->
+        <section>
+          <div>
+            <h5 class="text-white text-center font-semibold"> Toggle Layer </h5>
+            <button 
+            onclick="toggleLayerPariwisata()"
+            class="bg-[#F6D0B1] p-2 rounded-xl text-sm border border-1">Pariwisata Banda Aceh</button>
+            <button 
+            onclick="toggleLayerAdministrasi()"
+            class="bg-[#F6D0B1] p-2 rounded-xl text-sm border border-1">Administrasi Banda Aceh</button>
+          </div>
+        </section>
+      </aside>
+
+   <div id="map" class="w-full h-full bg-red-100"></div>
+   </div>
+</body> 
+</html>
+<!-- <script> 
+    // const basemap_dark = '';
+    // const basemap_light ='';
+
+    //nanti kalau mau ganti ganti basemap, di style nya nnti tinggal panggil variabel nya aja
+    const map = new maplibregl.Map({
+    container:'map',
+    style: 'https://basemap.mapid.io/styles/street-2d-building/style.json?key=69edbd326b53837be3ddfd17', //basemapnya
+    center: [95.318186, 5.551669],//koordinat wilayah yang bakal dipanggil, formatnya x y
+    zoom: 15 //tinggkat zoomnya 0-22, 0 itu bisa seluruh dunia
+})
+
+//ini file point di peta yang mau dimasukin, di ambilnya dari geojson.io
+const geojsonTitik = ( //ini dibuat const baru untuk manggil si point itu tadi
+    {
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Museum Aceh"
+      },
+      "geometry": {
+        "coordinates": [
+          95.32102446986426,
+          5.54874377196802
+        ],
+        "type": "Point"
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+      "nama": "Museum Tsunami"
+      },
+      "geometry": {
+        "coordinates": [
+          95.31502880328594,
+          5.547661276091446
+        ],
+        "type": "Point"
+      }
+    }
+  ]
+}
+)
+
+const geojsonJalan = (
+    {
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          [
+            95.31285255862491,
+            5.548861722867159
+          ],
+          [
+            95.31740773742354,
+            5.54775204225021
+          ],
+          [
+            95.31901081125454,
+            5.547392979560485
+          ],
+          [
+            95.31952048160963,
+            5.547392979560485
+          ],
+          [
+            95.32028498714322,
+            5.548058788587127
+          ],
+          [
+            95.32025313274562,
+            5.5512927074489795
+          ],
+          [
+            95.3201257151573,
+            5.55329011906143
+          ],
+          [
+            95.32184585260603,
+            5.556080142995256
+          ]
+        ],
+        "type": "LineString"
+      },
+      "properties": {}
+    }
+  ]
+}
+)
+
+const geojsonTaman = (
+    {
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {},
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              95.31744729711045,
+              5.552460511849603
+            ],
+            [
+              95.31704963906458,
+              5.551343815458168
+            ],
+            [
+              95.31778814375286,
+              5.551174190579189
+            ],
+            [
+              95.3181431940838,
+              5.55231915756265
+            ],
+            [
+              95.31744729711045,
+              5.552460511849603
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    }
+  ]
+}
+)
+
+//buat source biar bisa munculin file point ke browser
+map.on('load', ()=> {
+    map.addSource('point', {    //'point' ini identitias source nya
+        type: 'geojson',    //ini tipe data
+        data: geojsonTitik   //nama si variabel
+    });     //addSource gunanya untuk membuat source baru thd data yang diinginkan
+
+    map.addSource('jalan', {
+        type: 'geojson',
+        data: geojsonJalan
+    });
+
+    map.addSource('taman', {
+        type: 'geojson',
+        data: geojsonTaman
+    });
+
+    /**catatan! type maplibre untuk addlayer
+    * circle > untuk Point
+    * line > untuk garis
+    * fill > untuk polygon
+    * symbol > untuk ikon
+    * raster > raster tile
+    * heatmap > visualisasi density
+    * hillshade > terrain
+    * backgrounde > bg map
+    *
+
+    /**catatan! maplibre mengatur symbologi dalam 2 hal:
+     * layout = mengatur struktur dan penempatan objek //ketinggiannya, ukurannya
+     * paint = mengatur tampilan visual layer //warna apa
+
+    property untuk circle layer:
+    'circle-radius' - ukuran lingkaran dalam px
+    'circle-color' - warna
+    'circle-blur' - keburaman
+    'circle-opacity' - tingkat transparan (0-1)
+    'circle-stroke-width' - garis tepi
+    'circle-stroke-color' - warna garis tepi
+    'circle-stroke-opacity' - transparansi garis tepi
+    'circle-translate' - 
+    'circle-translate-anchor' -
+
+    property untuk line layer:
+    layout:
+    'line-cap' - ngatur bentuk kalau ketemu garis lain
+    'line-join' - ngatur ujung garis
+    'line-miter-limit'
+    'line-round-limit'
+
+    paint:
+    'line-opacity'
+    'line-color'
+    'line-width'
+    'line-gap-width'
+    'line-offset'
+    'line-blur'
+    'line-dasharray' - mengatur bentuk garis putus putus [a,b] a=panjang garis ; b= gap antar garis
+    'line-pattern'
+    
+    property fill layer:
+    'fill-opacity'
+    'fill-colr'
+    'fill-outline-color'
+    'fill-translate' - perpindahan isi polygon dalam pixel
+    'fill-translate-anchor'
+    'fill-pattern'
+    */
+/// DALAM ADD LAYER, BARIS YG DI TAMPILIN DI PERTAMA, ITU YG DITARO DIBAWAH KALO DI BROWSER, DAN SEBALIKNYA
+    map.addLayer({
+        id: 'point-layer',          //identitas si layer yang mau dibuat //dinamain point-layer karena pake filepoint (biarmudah)
+        source: 'point',            //source data yang bakal dijadiin layer, ngikutin yang nama id di map.addSource
+        type: 'circle',             //ini tipe layer
+        paint:{
+            'circle-radius':5,
+            'circle-color': '#CA3C25',
+            'circle-stroke-width': 2,
+            'circle-stroke-color': "#fff",
+        },
+        layout:{},                  //circle biasanya gapake layout, biasanya dipake cuma di line
+    });                            //buat layer dan terapin kedalam source
+
+    map.addLayer({
+        id: 'taman-layer',          //identitas si layer yang mau dibuat //dinamain point-layer karena pake filepoint (biarmudah)
+        source: 'taman',            //source data yang bakal dijadiin layer, ngikutin yang nama id di map.addSource
+        type: 'fill',             //ini tipe layer
+        paint:{
+            'fill-color': '#7FB069',
+        },
+        layout:{},
+    });                            //buat layer dan terapin kedalam source
+
+    map.addLayer({
+        id: 'taman-outline-layer',          //identitas si layer yang mau dibuat //dinamain point-layer karena pake filepoint (biarmudah)
+        source: 'taman',            //source data yang bakal dijadiin layer, ngikutin yang nama id di map.addSource
+        type: 'line',             //ini tipe layer
+        paint:{
+            'line-color': '#1D1A05',
+            'line-width': 2,
+            'line-dasharray': [1,2]
+        },
+        layout:{},
+    });                            //buat layer dan terapin kedalam source
+
+    map.addLayer({
+        id: 'jalan-layer',          //identitas si layer yang mau dibuat //dinamain point-layer karena pake filepoint (biarmudah)
+        source: 'jalan',            //source data yang bakal dijadiin layer, ngikutin yang nama id di map.addSource
+        type: 'line',             //ini tipe layer
+        paint:{
+            'line-color': '#1D1A05',
+            'line-width': 2,
+            'line-dasharray': [1,2]
+        },
+        layout:{},
+    });                            //buat layer dan terapin kedalam source
+})
+
+</script> -->
